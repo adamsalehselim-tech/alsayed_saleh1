@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ألعاب التاريخ | منصة السيد أبو صالح</title>
+<style>
+:root{--navy:#173b91;--blue:#2456c7;--gold:#ffdf78;--ink:#17233d;--muted:#718096;--bg:#f1f4ff}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#102c70,#2855bd);color:#fff;padding:26px 16px 38px;text-align:center;border-radius:0 0 30px 30px}
+header h1{margin:8px 0;font-size:clamp(24px,5vw,36px)}header p{margin:8px 0 0;color:#e4eaff}
+.wrap{width:min(760px,92%);margin:24px auto}.panel{background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 35px #1d367014;margin-bottom:18px}
+label{display:block;font-weight:bold;margin:14px 0 8px}select,input{width:100%;padding:14px;border:1px solid #d7deed;border-radius:13px;font-size:16px;background:#fff}
+button,.btn{border:0;border-radius:14px;padding:14px 20px;font-size:17px;font-weight:bold;cursor:pointer;background:var(--blue);color:white}
+button:disabled{opacity:.5;cursor:not-allowed}.gold{background:var(--gold);color:#18336f}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-weight:bold}
+.progress{height:10px;background:#e8edfa;border-radius:20px;overflow:hidden;margin:14px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,#e4a21c,#ffdc6b);transition:width .25s}
+.qnum{color:#b47b0a;font-weight:bold}.question{font-size:clamp(20px,4vw,26px);line-height:1.7;margin:12px 0 22px}
+.answers{display:grid;gap:11px}.answer{background:#f5f7ff;color:#24365e;border:2px solid #e5eaf7;text-align:right}.answer.selected{border-color:#2855bd;background:#eaf0ff}.answer.correct{border-color:#199b62;background:#e8fff4}.answer.wrong{border-color:#d94b4b;background:#fff0f0}
+.feedback{margin-top:14px;padding:12px;border-radius:12px;font-weight:bold}.good{background:#e8fff4;color:#087647}.bad{background:#fff0f0;color:#a52d2d}
+footer{text-align:center;color:#77839c;padding:20px;font-size:13px}
+a{color:inherit}
+</style></head>
+<body>
+<header><div>📚 منصة السيد أبو صالح</div><h1>🎮 ألعاب التاريخ</h1><p>اختبر معلوماتك واجمع أعلى الدرجات</p></header>
+<main class="wrap">
+<section class="panel" id="setup">
+<h2>ابدأ التحدي</h2>
+<label for="student">اسم الطالب</label><input id="student" maxlength="40" placeholder="اكتب اسمك">
+<label for="grade">الصف الدراسي</label><select id="grade"><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<label for="unit">الوحدة</label><select id="unit"><option>مراجعة تاريخية عامة (أسئلة تجريبية)</option></select>
+<p style="color:#77839c;line-height:1.8">النسخة الحالية تحتوي على أسئلة تجريبية عامة عن التاريخ المصري. تُستبدل ببنك أسئلة المنهج المعتمد عند إضافة محتوى كل صف ووحدة.</p>
+<button class="gold" style="width:100%" id="start">ابدأ اللعبة 🚀</button>
+</section>
+<section class="panel hidden" id="game">
+<div class="topline"><span id="playerLabel"></span><span>⏱️ <b id="timer">00:00</b></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="topline"><span class="qnum" id="counter"></span><span>⭐ النقاط: <b id="score">0</b></span></div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div id="feedback"></div>
+<div class="row" style="margin-top:20px"><button id="next" disabled>السؤال التالي ←</button><button class="gold" id="quit">إنهاء اللعبة</button></div>
+</section>
+<section class="panel hidden" id="finished">
+<h2>انتهى التحدي! 🎉</h2><p id="summary"></p>
+<div class="row"><button onclick="location.href='results.html'">عرض صفحة النتائج 📊</button><button class="gold" onclick="location.reload()">لعبة جديدة</button></div>
+</section>
+</main><footer>جميع الحقوق محفوظة © منصة السيد أبو صالح</footer>
+<script>
+const QUESTIONS=[
+ {q:"ما اسم النهر الذي قامت على ضفافه الحضارة المصرية القديمة؟",a:["نهر دجلة","نهر النيل","نهر الفرات","نهر الأردن"],c:1,why:"نشأت الحضارة المصرية القديمة حول نهر النيل."},
+ {q:"ما المدينة التي اتخذها الملك مينا عاصمة لمصر بعد توحيد القطرين؟",a:["طيبة","الإسكندرية","منف","تل العمارنة"],c:2,why:"تُعد منف عاصمة مصر بعد توحيد القطرين."},
+ {q:"أي من الآتي يُعد من أشهر آثار الدولة القديمة؟",a:["الأهرامات","قلعة قايتباي","معبد أبو سمبل","جامع الأزهر"],c:0,why:"ارتبط عصر الدولة القديمة ببناء الأهرامات."},
+ {q:"ما الكتابة التي استخدمها المصري القديم على جدران المعابد والمقابر؟",a:["المسمارية","الهيروغليفية","اللاتينية","الفينيقية"],c:1,why:"استخدم المصري القديم الكتابة الهيروغليفية."},
+ {q:"أي ملك ارتبط اسمه بتوحيد مصر العليا والسفلى وفق الرواية التاريخية الشائعة؟",a:["أحمس","تحتمس الثالث","مينا","رمسيس الثاني"],c:2,why:"يرتبط الملك مينا بتوحيد القطرين."},
+ {q:"ما البحر الذي يحد مصر من الشمال؟",a:["الأحمر","المتوسط","العربي","قزوين"],c:1,why:"يقع البحر المتوسط شمال مصر."},
+ {q:"أي من الآتي يُعد من مصادر دراسة التاريخ؟",a:["الآثار والنقوش","التوقعات فقط","الخيال الأدبي وحده","الشائعات"],c:0,why:"الآثار والنقوش من المصادر المهمة لدراسة التاريخ."},
+ {q:"ما اسم الملكة المصرية المرتبطة بمعبد الدير البحري؟",a:["نفرتيتي","حتشبسوت","كليوباترا","تي"],c:1,why:"شيدت حتشبسوت معبدها الجنائزي بالدير البحري."},
+ {q:"في أي مدينة يوجد معبد الكرنك؟",a:["الأقصر","القاهرة","رشيد","أسوان"],c:0,why:"يقع مجمع معابد الكرنك في مدينة الأقصر."},
+ {q:"ما الهدف الأساسي من دراسة التاريخ؟",a:["حفظ التواريخ فقط","فهم الماضي والاستفادة منه","تجاهل الحاضر","توقع المستقبل بدقة"],c:1,why:"تساعد دراسة التاريخ على فهم الماضي واستخلاص الدروس."}
+];
+let questions=[],index=0,score=0,chosen=false,seconds=0,tick=null,startedAt=null,studentName="";
+const $=id=>document.getElementById(id);
+function startGame(){
+ studentName=$("student").value.trim()||"طالب";questions=[...QUESTIONS].sort(()=>Math.random()-.5);
+ index=0;score=0;seconds=0;startedAt=Date.now();
+ $("setup").classList.add("hidden");$("game").classList.remove("hidden");
+ $("playerLabel").textContent="👤 "+studentName;$("score").textContent=0;
+ tick=setInterval(()=>{seconds++;$("timer").textContent=fmt(seconds)},1000);render();
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function render(){
+ chosen=false;$("feedback").innerHTML="";$("next").disabled=true;
+ const item=questions[index];$("counter").textContent=`السؤال ${index+1} من ${questions.length}`;
+ $("bar").style.width=(index/questions.length*100)+"%";$("question").textContent=item.q;
+ $("answers").innerHTML="";
+ item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=answer;b.onclick=()=>choose(i,b);$("answers").appendChild(b)});
+ $("next").textContent=index===questions.length-1?"عرض النتيجة":"السؤال التالي ←";
+}
+function choose(i,btn){
+ if(chosen)return;chosen=true;const item=questions[index];item.userChoice=i;const buttons=[...$("answers").children];
+ buttons.forEach((b,n)=>{b.disabled=true;if(n===item.c)b.classList.add("correct")});
+ if(i===item.c){score++;$("score").textContent=score;$("feedback").innerHTML='<div class="feedback good">إجابة صحيحة! أحسنت ⭐<br>'+item.why+'</div>'}
+ else{btn.classList.add("wrong");$("feedback").innerHTML='<div class="feedback bad">إجابة غير صحيحة. الإجابة الصحيحة: '+item.a[item.c]+'<br>'+item.why+'</div>'}
+ $("next").disabled=false;
+}
+function finish(){
+ clearInterval(tick);const total=questions.length,pct=Math.round(score/total*100);
+ const attempt={id:Date.now(),name:studentName,grade:$("grade").value,unit:$("unit").value,score,total,pct,seconds,date:new Date().toLocaleString("ar-EG"),details:questions.map((q,i)=>({question:q.q,correct:q.a[q.c],chosenAnswer:q.a[q.userChoice??-1]||"لم تتم الإجابة",explanation:q.why}))};
+ // Store the selected answer for each question before saving.
+ attempt.details=questions.map((q,i)=>({question:q.q,correct:q.a[q.c],chosenAnswer:q.userChoice===undefined?"لم تتم الإجابة":q.a[q.userChoice],explanation:q.why}));
+ const all=JSON.parse(localStorage.getItem("historyAttempts")||"[]");all.unshift(attempt);localStorage.setItem("historyAttempts",JSON.stringify(all));
+ $("game").classList.add("hidden");$("finished").classList.remove("hidden");
+ $("summary").textContent=`${studentName}، حصلت على ${score} من ${total} (${pct}%) في ${fmt(seconds)}.`;
+}
+$("start").onclick=startGame;
+$("next").onclick=()=>{if(index<questions.length-1){index++;render()}else finish()};
+$("quit").onclick=()=>{if(confirm("هل تريد إنهاء اللعبة وحفظ نتيجتك؟"))finish()};
+</script></body></html>
